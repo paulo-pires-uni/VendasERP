@@ -1,0 +1,146 @@
+
+# 📄 Product Requirements Document (PRD)  
+## ERP de Vendas com Parte Pública e Backoffice Integrado ao WhatsApp
+
+---
+
+## 1. 📌 Visão Geral  
+O objetivo deste projeto é desenvolver um sistema web composto por **parte pública** e **parte backoffice** para gestão de vendas, clientes, estoque e rotas de entrega.  
+O sistema integrará com **n8n** ou **Evolution API** para envio e recebimento de mensagens no **WhatsApp**, e utilizará o **Supabase** como backend e banco de dados.  
+Os clientes poderão realizar pedidos pela parte pública, enquanto o backoffice permitirá a gestão completa do negócio.
+
+---
+
+## 2. 🎯 Objetivos do Produto  
+- Fornecer um **menu online** para que clientes realizem pedidos.  
+- Permitir **gestão de clientes, estoque e rotas de entrega** no backoffice.  
+- Integrar com WhatsApp para comunicação automatizada com clientes.  
+- Calcular rotas de entrega usando **Google Maps API**.  
+- Armazenar dados de localização com hash, latitude e longitude.  
+- Possibilitar integração com **n8n** ou **Evolution API** para envio/recebimento de mensagens.
+
+---
+
+## 3. 🏗 Arquitetura e Tecnologias  
+- **Frontend**:  
+  - Framework: Next.js ou React.js  
+  - Integração com Supabase via SDK para acesso direto ao banco  
+  - Consumo de APIs REST/Realtime do Supabase  
+  - Integração com Google Maps API para validação de endereço
+
+- **Backend**:  
+  - **Supabase** (PostgreSQL + APIs + Auth)  
+  - Armazenamento de dados de clientes, pedidos, produtos e rotas  
+  - Funções Edge no Supabase para lógica customizada
+
+- **Integrações**:  
+  - **WhatsApp**: via n8n ou Evolution API  
+  - **Google Maps API**: para geocodificação, validação e cálculo de rotas
+
+---
+
+## 4. 👥 Perfis de Usuário  
+- **Cliente (Parte Pública)**:  
+  - Acessa o menu online  
+  - Seleciona produtos e quantidades  
+  - Adiciona ou remove itens do carrinho  
+  - Informa telefone, e-mail e endereço (confirmando no mapa)  
+  - Finaliza pedido e recebe confirmação via WhatsApp
+
+- **Administrador (Backoffice)**:  
+  - Gerencia lista de clientes  
+  - Visualiza e responde chats do WhatsApp  
+  - Gerencia estoque de produtos  
+  - Visualiza pedidos em tempo real  
+  - Calcula e gerencia rotas de entrega  
+  - Atualiza status dos pedidos
+
+---
+
+## 5. 📜 Fluxo da Parte Pública  
+1. Cliente acessa site → visualiza **lista de produtos** (com preços e estoque disponível).  
+2. Cliente seleciona quantidade e adiciona ao **carrinho**.  
+3. Cliente pode **remover ou alterar quantidades** no carrinho.  
+4. Ao finalizar compra:  
+   - Informa número de telefone e e-mail  
+   - Preenche endereço (rua, número, referência, cidade, bairro, estado, país)  
+   - Sistema exibe mapa para confirmação do local  
+   - Captura **hash, latitude e longitude** do local marcado  
+5. Pedido é salvo no Supabase.  
+6. WhatsApp é enviado para o cliente confirmando o pedido com os itens solicitados.  
+
+---
+
+## 6. 📜 Fluxo do Backoffice  
+1. Administrador faz login no sistema.  
+2. Visualiza lista de pedidos recentes.  
+3. Pode abrir chat com o cliente pelo WhatsApp (via integração).  
+4. Gerencia estoque: adiciona, remove ou atualiza produtos.  
+5. Calcula rotas de entrega com base nos endereços confirmados.  
+6. Acompanha status das entregas.  
+
+---
+
+## 7. 🔌 Integrações Necessárias  
+- **WhatsApp (n8n ou Evolution API)**:  
+  - Envio de mensagem ao cliente para confirmação do pedido  
+  - Recebimento de mensagens e exibição no backoffice  
+  - Envio usando ID `5547933805298@s.whatsapp.net` como remetente padrão
+
+- **Google Maps API**:  
+  - Autocomplete de endereço  
+  - Geocodificação (hash, lat, long)  
+  - Exibição de mapa para confirmação  
+  - Cálculo de rotas para entregas
+
+- **Supabase**:  
+  - Armazenamento de produtos, pedidos, clientes e rotas  
+  - Autenticação e controle de permissões  
+  - Funções Edge para lógica de integração  
+
+---
+
+## 8. 📂 Estrutura de Dados (Supabase)
+### Tabela: `clientes`  
+- `id` (UUID, PK)  
+- `nome` (string)  
+- `telefone` (string)  
+- `email` (string)  
+- `endereco` (string)  
+- `hash_localizacao` (string)  
+- `latitude` (float)  
+- `longitude` (float)  
+- `criado_em` (timestamp)
+
+### Tabela: `produtos`  
+- `id` (UUID, PK)  
+- `nome` (string)  
+- `descricao` (string)  
+- `preco` (decimal)  
+- `estoque` (int)  
+- `criado_em` (timestamp)
+
+### Tabela: `pedidos`  
+- `id` (UUID, PK)  
+- `cliente_id` (UUID, FK → clientes.id)  
+- `status` (enum: "pendente", "confirmado", "em rota", "entregue")  
+- `itens` (JSONB: [{produto_id, quantidade, preco_unitario}])  
+- `criado_em` (timestamp)
+
+### Tabela: `rotas`  
+- `id` (UUID, PK)  
+- `pedido_id` (UUID, FK → pedidos.id)  
+- `rota_json` (JSONB)  
+- `custo_estimado` (decimal)  
+
+---
+
+## 9. ✅ Critérios de Aceite  
+- Parte pública responsiva, permitindo pedidos completos.  
+- Backoffice funcional para gerenciar clientes, produtos e pedidos.  
+- Integração com WhatsApp funcionando para envio e recebimento de mensagens.  
+- Validação e armazenamento da localização via Google Maps API.  
+- Rotas de entrega calculadas e armazenadas no sistema.  
+- Operação full-stack usando **Supabase** como backend e banco de dados.  
+
+---
